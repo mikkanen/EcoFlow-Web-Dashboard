@@ -18,17 +18,17 @@ def fetch_ecoflow_data():
         
         data = {
             "soc": params.get('pd.soc'),
-            "remainTime": params.get('pd.remainTime'),
-            "batteryTemp": params.get('bmsMaster.temp'),
-            "batteryCycles": params.get('bmsMaster.cycles'),
-            "totalInPower": params.get('pd.wattsInSum'),
-            "totalOutPower": params.get('pd.wattsOutSum'),
-            "acOutPower": params.get('inv.outputWatts'),
+            "remainTime": params.get('pd.remainTime', 0),
+            "batteryTemp": params.get('bmsMaster.temp', 0),
+            "batteryCycles": params.get('bmsMaster.cycles', 0),
+            "totalInPower": params.get('pd.wattsInSum', 0),
+            "totalOutPower": params.get('pd.wattsOutSum', 0),
+            "acOutPower": params.get('inv.outputWatts', 0),
             "dcOutPower": params.get('pd.carWatts', 0) + params.get('pd.usb1Watts', 0) + params.get('pd.usb2Watts', 0) + params.get('pd.typec1Watts', 0) + params.get('pd.typec2Watts', 0),
-            "solarInPower": params.get('mppt.inWatts'),
+            "solarInPower": params.get('mppt.inWatts', 0) / 10.0,
             "solarVoltage": params.get('mppt.inVol', 0) / 10.0,
             "solarCurrent": params.get('mppt.inAmp', 0) / 100.0,
-            "inverterTemp": params.get('inv.outTemp'),
+            "inverterTemp": params.get('inv.outTemp', 0),
             "fanState": "Päällä" if params.get('inv.fanState', 0) > 0 else "Pois päältä"
         }
         return data
