@@ -1,0 +1,6 @@
+docker run -d \
+  --name ecoflow-app-dashboard \
+  --restart always \
+  -p 5001:5001 \
+  --env-file .env
+  ecoflow-app-dashboard

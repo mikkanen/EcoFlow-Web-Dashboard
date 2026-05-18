@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>EcoFlow Kojelauta</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #121212; color: #e0e0e0; display: flex; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 1200px; }
+        h1 { text-align: center; color: #00aaff; }
+        #grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+        .grid-item { background-color: #1e1e1e; border: 1px solid #333; border-radius: 8px; padding: 1.5rem; text-align: center; }
+        .label { font-size: 1rem; color: #aaa; margin-bottom: 0.5rem; }
+        .value { font-size: 2.2rem; font-weight: bold; color: #fff; }
+        .status { text-align: center; margin-top: 20px; font-size: 0.9rem; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>EcoFlow Delta Pro Kojelauta</h1>
+        <div id="grid-container"></div>
+        <p class="status" id="status-text">Päivitetään...</p>
+    </div>
+
+    <script>
+        const grid = document.getElementById('grid-container');
+        const statusText = document.getElementById('status-text');
+        
+        // MUUTOS TÄSSÄ: API-osoite on nyt yksinkertainen, koska sivu ja data tulevat samasta paikasta.
+        const api_url = '/api/data';
+
+        const data_map = {
+            'soc': { label: '🔋 Akun varaus', unit: '%' },
+            'remainTime': { label: '⏳ Jäljellä oleva aika', unit: ' min' },
+            'batteryTemp': { label: '🌡️ Akun lämpötila', unit: ' °C' },
+            'batteryCycles': { label: '🔄 Lataussyklejä', unit: '' },
+            'totalInPower': { label: '🔌 Kokonaissyöttö', unit: ' W' },
+            'totalOutPower': { label: '💡 Kokonaiskulutus', unit: ' W' },
+            'acOutPower': { label: '⚡ AC Kulutus', unit: ' W' },
+            'dcOutPower': { label: '📱 DC Kulutus', unit: ' W' },
+            'solarInPower': { label: '☀️ Aurinkopaneelien teho', unit: ' W' },
+            'solarVoltage': { label: '☀️ Jännite', unit: ' V' },
+            'solarCurrent': { label: '☀️ Virta', unit: ' A' },
+            'inverterTemp': { label: '🌡️ Invertterin lämpötila', unit: ' °C' },
+            'fanState': { label: '💨 Tuuletin', unit: '' }
+        };
+
+        function updateData() {
+            statusText.textContent = 'Päivitetään...';
+            fetch(api_url)
+                .then(response => response.json())
+                .then(data => {
+                    grid.innerHTML = ''; // Tyhjennetään vanhat
+                    for (const key in data_map) {
+                        if (data[key] !== undefined) {
+                            const info = data_map[key];
+                            const value = (typeof data[key] === 'number' && !['batteryCycles', 'soc'].includes(key)) ? data[key].toFixed(1) : data[key];
+                            
+                            const cell = document.createElement('div');
+                            cell.className = 'grid-item';
+                            cell.innerHTML = `<div class="label">${info.label}</div><div class="value">${value}${info.unit}</div>`;
+                            grid.appendChild(cell);
+                        }
+                    }
+                    statusText.textContent = `Päivitetty viimeksi: ${new Date().toLocaleTimeString('fi-FI')}`;
+                })
+                .catch(error => {
+                    console.error('Virhe datan päivityksessä:', error);
+                    statusText.textContent = 'Päivitys epäonnistui. Yritetään uudelleen...';
+                });
+        }
+        setInterval(updateData, 30000);
+        updateData();
+    </script>
+</body>
+</html>
